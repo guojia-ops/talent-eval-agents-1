@@ -8,7 +8,7 @@ from app import evaluation_case as ec
 from app.talent_decision_graph import DecisionContext
 
 
-def test_parallel_invocations_are_unique():
+def test_parallel_invocations_are_unique(require_postgres):
     run_id = str(uuid4())
     draft = ec.EvaluationCaseDraft(source_run_id=run_id, conversation_id=run_id, turn_no=1,
         module_key=ec.EvaluationModule.FACT_EXTRACTION, input_payload={}, output_payload={})

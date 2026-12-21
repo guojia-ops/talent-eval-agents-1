@@ -15,6 +15,13 @@ PDF_SAMPLES = sorted((SAMPLES / "pdf").glob("*.pdf"))[:2]
 DOCX_SAMPLE = SAMPLES / "docx" / "C001_林晓岚_面试记录.docx"
 
 
+def first_sample(pattern: str) -> Path:
+    matches = sorted(SAMPLES.glob(pattern))
+    if not matches:
+        pytest.skip(f"样例数据缺失：sample-data/generated/{pattern}")
+    return matches[0]
+
+
 def content_list_for(markdown: str) -> list[dict]:
     blocks = [block.strip() for block in re.split(r"\n\s*\n", markdown) if block.strip()]
     return [
@@ -44,6 +51,8 @@ def test_native_markdown_parse_to_hierarchical_chunks(path: Path):
 
 
 def test_real_docx_document_runs_full_chunk_pipeline():
+    if not DOCX_SAMPLE.exists():
+        pytest.skip("样例数据缺失：sample-data/generated/docx/C001_林晓岚_面试记录.docx")
     parsed = parse_document(DOCX_SAMPLE)
 
     assert parsed.parser_name == "python_docx_markdown"
@@ -99,7 +108,7 @@ def test_simulated_mineru_pdf_parse_to_hierarchical_chunks(monkeypatch, pdf_path
 
 @pytest.mark.parametrize("pattern", ["docx/*.docx", "pptx/*.pptx"])
 def test_office_parse_to_markdown_and_located_chunks(pattern: str):
-    parsed = parse_document(sorted(SAMPLES.glob(pattern))[0])
+    parsed = parse_document(first_sample(pattern))
     elements = elements_from_artifacts(parsed.text, parsed.structured or {})
     chunks = chunk_elements(elements, strategy=ChunkStrategy.MARKDOWN, chunk_size=400, chunk_overlap=40)
 

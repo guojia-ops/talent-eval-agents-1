@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 
-def test_feedback_rejects_missing_case_and_invalid_scope():
+def test_feedback_rejects_missing_case_and_invalid_scope(require_postgres):
     from app.evaluation_api import router
     app = FastAPI()
     app.include_router(router)

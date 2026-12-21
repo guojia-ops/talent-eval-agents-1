@@ -76,7 +76,6 @@ def test_parallel_updates_without_reducer_raise_invalid_update():
 
 def test_parallel_updates_with_reducer_are_aggregated():
     graph = build_reducer_demo()
-    print(graph.get_graph().draw_mermaid())
 
     result = graph.invoke({"items": []})
 

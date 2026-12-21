@@ -46,7 +46,19 @@ def test_settings_include_dashscope_models():
     assert value.embedding_model == "text-embedding-v3"
 
 
-def test_settings_include_milvus_connection_and_collection_contract():
+def test_settings_include_milvus_connection_and_collection_contract(monkeypatch):
+    # Some dependencies load the repository .env into the process environment on import.
+    # Clear those overrides so this test verifies the application defaults deterministically.
+    for key in (
+        "DASHSCOPE_API_KEY",
+        "MILVUS_URI",
+        "MILVUS_COLLECTION",
+        "EMBEDDING_DIMENSION",
+        "RERANK_MODEL",
+        "RERANK_TOP_N",
+    ):
+        monkeypatch.delenv(key, raising=False)
+
     value = Settings(_env_file=None)
 
     assert value.milvus_uri == "http://127.0.0.1:19531"

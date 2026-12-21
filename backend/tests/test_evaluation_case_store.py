@@ -7,7 +7,7 @@ from app.evaluation_case import EvaluationCaseDraft, EvaluationModule, SqlEvalua
 from app.models import EvaluationCaseRecord
 
 
-def test_store_persists_real_module_invocations_in_postgres():
+def test_store_persists_real_module_invocations_in_postgres(require_postgres):
     store = SqlEvaluationCaseStore(SessionLocal)
     source_run_id = f"test-{uuid4()}"
     draft = EvaluationCaseDraft(

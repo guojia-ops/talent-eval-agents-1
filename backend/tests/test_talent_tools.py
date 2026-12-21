@@ -349,20 +349,22 @@ def test_timeout_returns_without_waiting_for_slow_operation(context, caplog):
 
 
 def test_timeout_policy_changes_slow_operation_result(context):
+    slow_delay = 0.08
     started = time.monotonic()
-    direct_result = (time.sleep(0.08), "completed")[1]
+    direct_result = (time.sleep(slow_delay), "completed")[1]
     direct_elapsed = time.monotonic() - started
 
     started = time.monotonic()
     protected = ToolExecutor(
         policy=ToolPolicy(max_attempts=1, timeout_seconds=0.01, backoff_seconds=0)
     ).execute(
-        "evidence", lambda: time.sleep(0.08), context=context, arguments={}
+        "evidence", lambda: time.sleep(slow_delay), context=context, arguments={}
     )
     protected_elapsed = time.monotonic() - started
 
     assert direct_result == "completed"
-    assert direct_elapsed >= 0.08
+    # Windows' sleep timer can return marginally before the requested duration.
+    assert direct_elapsed >= slow_delay * 0.9
     assert protected["error"]["code"] == "dependency_unavailable"
     assert protected_elapsed < direct_elapsed
 

@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from app.document_parsers import parse_document, transcript_segments_to_text
 
 
@@ -7,7 +9,10 @@ SAMPLES = Path(__file__).resolve().parents[2] / "sample-data" / "generated"
 
 
 def first(pattern: str) -> Path:
-    return sorted(SAMPLES.glob(pattern))[0]
+    matches = sorted(SAMPLES.glob(pattern))
+    if not matches:
+        pytest.skip(f"样例数据缺失：sample-data/generated/{pattern}")
+    return matches[0]
 
 
 def test_docx_parser_preserves_heading_styles_as_markdown():
